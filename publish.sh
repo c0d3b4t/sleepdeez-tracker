@@ -48,12 +48,13 @@ else
   mv "$TMP" "$DST"; trap - EXIT
 fi
 
-# Static assets for link previews and the browser tab icon (og-image.png, favicon.svg, favicon-32.png, apple-touch-icon.png).
-for a in og-image.png favicon.svg favicon-32.png apple-touch-icon.png; do
+# Static assets for link previews and the browser tab icon (og-image.png, favicon.svg, favicon-32.png, apple-touch-icon.png),
+# plus robots.txt (disallow all; the page also carries a noindex,nofollow meta tag, which is the part search engines honor on a project site).
+for a in og-image.png favicon.svg favicon-32.png apple-touch-icon.png robots.txt; do
   if [ -f "/workspace/sleepdeez-tracker/dashboard/$a" ]; then cp "/workspace/sleepdeez-tracker/dashboard/$a" "$SITE_DIR/$a"; fi
 done
 
-git add -A -- index.html .nojekyll publish.sh og-image.png favicon.svg favicon-32.png apple-touch-icon.png
+git add -A -- index.html .nojekyll publish.sh robots.txt og-image.png favicon.svg favicon-32.png apple-touch-icon.png
 if git diff --cached --quiet; then
   # Nothing new locally; still make sure the remote has our latest commit.
   if git rev-parse -q --verify "refs/remotes/origin/$BRANCH" >/dev/null && \
