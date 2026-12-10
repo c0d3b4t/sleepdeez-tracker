@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # publish.sh - publish the SleepDeez dashboard to GitHub Pages (c0d3b4t/sleepdeez-tracker, main, root).
-# Copies /workspace/sleepdeez-tracker/dashboard/index.html into this folder, runs a privacy check,
+# Copies /workspace/sleepdeez-tracker/dashboard/index.html (plus og-image.png and favicons) into this folder, runs a privacy check,
 # and commits + pushes to origin/main only if something changed. Quiet; exits 0 when nothing changed.
 # The privacy check found nothing to scrub in the final redesigned dashboard, so SCRUB=0 (no rewriting).
 # Set SCRUB=1 to strip local filesystem paths from the published copy if they ever appear.
@@ -48,7 +48,12 @@ else
   mv "$TMP" "$DST"; trap - EXIT
 fi
 
-git add -A -- index.html .nojekyll publish.sh
+# Static assets for link previews and the browser tab icon (og-image.png, favicon.svg, favicon-32.png, apple-touch-icon.png).
+for a in og-image.png favicon.svg favicon-32.png apple-touch-icon.png; do
+  if [ -f "/workspace/sleepdeez-tracker/dashboard/$a" ]; then cp "/workspace/sleepdeez-tracker/dashboard/$a" "$SITE_DIR/$a"; fi
+done
+
+git add -A -- index.html .nojekyll publish.sh og-image.png favicon.svg favicon-32.png apple-touch-icon.png
 if git diff --cached --quiet; then
   # Nothing new locally; still make sure the remote has our latest commit.
   if git rev-parse -q --verify "refs/remotes/origin/$BRANCH" >/dev/null && \
